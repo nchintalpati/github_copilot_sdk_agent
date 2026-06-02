@@ -1,15 +1,21 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { HttpAgent, type AgentSubscriber } from "@ag-ui/client";
 import {
-  addUserMessage, emptyTimeline, reduce, type AguiEvent, type TimelineState,
+  addNotice, addUserMessage, emptyTimeline, reduce,
+  type AguiEvent, type TimelineState,
 } from "./timeline";
+
+// @ag-ui/client's HttpAgent stores `this.fetch = fetch` and calls it as a method,
+// which makes the browser's native fetch throw "Illegal invocation" (its `this` is
+// no longer the global object). Pass a wrapper that always calls the global fetch.
+const boundFetch: typeof fetch = (input, init) => fetch(input, init);
 
 function uid(): string {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
 export function useAguiChat(url = "/chat") {
-  const agent = useMemo(() => new HttpAgent({ url }), [url]);
+  const agent = useMemo(() => new HttpAgent({ url, fetch: boundFetch }), [url]);
   const [state, setState] = useState<TimelineState>(emptyTimeline());
   const [running, setRunning] = useState(false);
   const stateRef = useRef(state);
@@ -30,7 +36,11 @@ export function useAguiChat(url = "/chat") {
     onToolCallEndEvent: ({ event }) => apply(event as unknown as AguiEvent),
     onStateSnapshotEvent: ({ event }) => apply(event as unknown as AguiEvent),
     onStateDeltaEvent: ({ event }) => apply(event as unknown as AguiEvent),
-    onRunErrorEvent: ({ event }) => { console.error(event); setRunning(false); },
+    onRunErrorEvent: ({ event }) => {
+      const msg = (event as { message?: string }).message ?? "the agent run failed";
+      setState((s) => addNotice(s, `⚠️ ${msg}`));
+      setRunning(false);
+    },
     onRunFinishedEvent: () => setRunning(false),
   }), [apply]);
 
@@ -42,7 +52,12 @@ export function useAguiChat(url = "/chat") {
     try {
       await agent.runAgent({ runId: uid() }, subscriber);
     } catch (e) {
-      console.error(e);
+      setState((s) => addNotice(
+        s,
+        `⚠️ Couldn't reach the RepoChat backend at "${url}". Is the server running ` +
+        `(python -m debug_assistant.server) and is the dev proxy pointing at its port? ` +
+        `[${e instanceof Error ? e.message : String(e)}]`,
+      ));
       setRunning(false);
     }
   }, [agent, running, subscriber]);

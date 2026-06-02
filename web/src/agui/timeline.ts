@@ -77,3 +77,10 @@ export function addUserMessage(state: TimelineState, text: string): TimelineStat
   const id = `u-${state.items.length}-${text.length}`;
   return { ...state, items: [...state.items, { kind: "user", id, text }] };
 }
+
+// Surface a client-side notice (e.g. a connection failure) as an agent bubble so
+// problems are visible in the UI instead of only in the console.
+export function addNotice(state: TimelineState, text: string): TimelineState {
+  const id = `notice-${state.items.length}`;
+  return { ...state, items: [...state.items, { kind: "agent", id, text }] };
+}
