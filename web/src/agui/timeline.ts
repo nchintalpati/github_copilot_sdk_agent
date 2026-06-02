@@ -19,7 +19,7 @@ export function emptyTimeline(): TimelineState {
 export interface AguiEvent {
   type: string;
   messageId?: string;
-  delta?: string;
+  delta?: string | unknown[];
   toolCallId?: string;
   toolCallName?: string;
   [k: string]: unknown;
@@ -34,7 +34,7 @@ export function reduce(state: TimelineState, ev: AguiEvent): TimelineState {
     case "TEXT_MESSAGE_CONTENT": {
       const items = state.items.map((it) =>
         it.kind === "agent" && it.id === ev.messageId
-          ? { ...it, text: it.text + (ev.delta ?? "") } : it);
+          ? { ...it, text: it.text + (typeof ev.delta === "string" ? ev.delta : "") } : it);
       return { ...state, items };
     }
     case "TOOL_CALL_START":
@@ -62,11 +62,11 @@ export function reduce(state: TimelineState, ev: AguiEvent): TimelineState {
 }
 
 function extractSurfaces(ev: AguiEvent): Surface[] | null {
-  const snap = (ev as any).snapshot;
-  if (snap && Array.isArray(snap.surfaces)) return snap.surfaces as Surface[];
-  const delta = (ev as any).delta;
+  const snap = ev.snapshot as { surfaces?: Surface[] } | undefined;
+  if (snap && Array.isArray(snap.surfaces)) return snap.surfaces;
+  const delta = ev.delta;
   if (Array.isArray(delta)) {
-    for (const op of delta) {
+    for (const op of delta as Array<{ path?: string; value?: unknown }>) {
       if (op && op.path === "/surfaces" && Array.isArray(op.value)) return op.value as Surface[];
     }
   }
