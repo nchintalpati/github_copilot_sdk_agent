@@ -8,3 +8,5 @@ venv/
 node_modules/
 web/dist/
 .DS_Store
+web/*.tsbuildinfo
+web/tsconfig.tsbuildinfo
