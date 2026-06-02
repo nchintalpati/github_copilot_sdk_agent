@@ -20,3 +20,15 @@ python-dotenv>=1.2.2
 # to expose the SAME root_agent over HTTP — no new agent/SDK surface.
 fastapi>=0.115.6
 uvicorn[standard]>=0.34.0
+
+# --- RepoChat additions (A2UI + AG-UI + GitHub API) ---
+# A2UI generative-UI builder/validator (import namespace `a2ui`). Pin after first install.
+a2ui-agent-sdk>=0.2.1
+# AG-UI protocol core + Google ADK middleware (SSE transport to the React UI).
+ag-ui-protocol>=0.1.19
+ag-ui-adk>=0.6.5
+# GitHub REST client for listing the user's repos + repo metadata.
+httpx>=0.27.0
+# Test deps
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
