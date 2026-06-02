@@ -65,7 +65,12 @@ async def list_my_repositories(tool_context: ToolContext, query: str = "") -> st
     Returns:
         A short confirmation naming a few repos; the picker UI is shown to the user.
     """
-    repos = github_repos.list_repositories(GITHUB_TOKEN, query or None)
+    try:
+        repos = github_repos.list_repositories(GITHUB_TOKEN, query or None)
+    except Exception as exc:  # surface as an A2UI error instead of aborting the run
+        _emit(tool_context, a2ui_surfaces.error_surface(
+            f"Could not list your repositories: {exc}", _next_seq(tool_context)))
+        return f"Failed to list repositories: {exc}"
     _emit(tool_context, a2ui_surfaces.repo_picker(repos, _next_seq(tool_context)))
     names = ", ".join(r.full_name for r in repos[:5]) or "(none found)"
     return f"Showed a picker with {len(repos)} repositories: {names}."
@@ -105,8 +110,12 @@ async def ask_copilot(question: str, tool_context: ToolContext) -> str:
     """
     active = tool_context.state.get("active_repo")
     if not active:
-        repos = github_repos.list_repositories(GITHUB_TOKEN)
-        _emit(tool_context, a2ui_surfaces.repo_picker(repos, _next_seq(tool_context)))
+        try:
+            repos = github_repos.list_repositories(GITHUB_TOKEN)
+            _emit(tool_context, a2ui_surfaces.repo_picker(repos, _next_seq(tool_context)))
+        except Exception as exc:
+            _emit(tool_context, a2ui_surfaces.error_surface(
+                f"Could not list your repositories: {exc}", _next_seq(tool_context)))
         return "Please pick a repository first — I've shown the picker."
     try:
         answer = await registry.ask(active, question)
@@ -123,8 +132,7 @@ async def ask_copilot(question: str, tool_context: ToolContext) -> str:
 
 def _excerpt(answer: str, match: re.Match) -> str:
     """A short code-ish excerpt around the citation (best-effort, from the answer)."""
-    start = max(0, match.start() - 0)
-    return answer[start:start + 240].strip()
+    return answer[match.start():match.start() + 240].strip()
 
 
 def _suggest_follow_ups(repo: str) -> list[str]:
@@ -132,7 +140,11 @@ def _suggest_follow_ups(repo: str) -> list[str]:
 
 
 def before_tool(tool: BaseTool, args: dict[str, Any], tool_context: ToolContext) -> Optional[dict]:
-    """ADK 2.0 agent-level callback (positional args). Records the active tool for the UI."""
+    """ADK 2.0 agent-level callback. Records the active tool in session state.
+
+    (The web UI derives its "preparing…" indicator from AG-UI TOOL_CALL_START/END
+    events; this callback demonstrates the ADK 2.0 callback + state hooks.)
+    """
     tool_context.state["active_tool"] = tool.name
     return None
 

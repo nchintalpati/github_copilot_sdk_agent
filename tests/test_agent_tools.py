@@ -61,3 +61,13 @@ async def test_ask_copilot_without_repo_emits_picker_again(fake_registry):
     out = await ag.ask_copilot("why fail?", tool_context=ctx)
     assert "pick a repository" in out.lower()
     assert ctx.state["surfaces"][-1]["kind"] == "picker"
+
+
+async def test_list_my_repositories_surfaces_error_on_failure(monkeypatch):
+    def boom(token, query=None):
+        raise RuntimeError("Bad credentials")
+    monkeypatch.setattr(ag.github_repos, "list_repositories", boom)
+    ctx = FakeToolContext()
+    out = await ag.list_my_repositories(tool_context=ctx)  # must NOT raise
+    assert "failed" in out.lower()
+    assert ctx.state["surfaces"][-1]["kind"] == "error"
