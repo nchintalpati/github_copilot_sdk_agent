@@ -28,10 +28,21 @@ GITHUB_TOKEN = (
     or os.environ.get("GH_TOKEN")
     or os.environ.get("GITHUB_TOKEN")
 )
+# Copilot auth is SEPARATE from the GitHub REST/clone token above. The Copilot
+# service does not accept fine-grained PATs, so we never forward GITHUB_TOKEN to
+# it. By default the Copilot session uses your signed-in `copilot` CLI login
+# (run the CLI and `/login` once). Set COPILOT_OAUTH_TOKEN only if you have a real
+# Copilot OAuth token (e.g. for headless use).
+COPILOT_OAUTH_TOKEN = os.environ.get("COPILOT_OAUTH_TOKEN") or None
 CLONE_ROOT = os.environ.get("REPOCHAT_CLONE_ROOT") or None
 
 # Single shared registry: clone-on-demand + per-repo persistent Copilot session.
-registry = RepoRegistry(token=GITHUB_TOKEN, clone_root=CLONE_ROOT, model=COPILOT_MODEL)
+registry = RepoRegistry(
+    token=GITHUB_TOKEN,
+    copilot_token=COPILOT_OAUTH_TOKEN,
+    clone_root=CLONE_ROOT,
+    model=COPILOT_MODEL,
+)
 
 # file:line citation, e.g. "auth.py:42" or "src/auth.py:40-44"
 _CITATION = re.compile(r"([\w./-]+\.[A-Za-z0-9]+):(\d+(?:-\d+)?)")

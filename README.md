@@ -122,9 +122,14 @@ Edit `.env`:
 
 - `GOOGLE_API_KEY` — your Gemini key from https://aistudio.google.com/apikey
   (keep `GOOGLE_GENAI_USE_VERTEXAI=FALSE` for AI Studio).
-- `COPILOT_GITHUB_TOKEN` — a GitHub token with Copilot access. (The app also falls
-  back to `GH_TOKEN` / `GITHUB_TOKEN`.) **Required** — it lists your repos, clones
-  them, and authenticates Copilot.
+- `COPILOT_GITHUB_TOKEN` — a GitHub token with `repo` **read** access, used for the
+  GitHub REST API (listing your repos) and `git clone`. A fine-grained PAT works
+  here. (The app also falls back to `GH_TOKEN` / `GITHUB_TOKEN`.)
+- **Copilot auth is separate.** The Copilot service does **not** accept fine-grained
+  PATs, so RepoChat never sends the token above to Copilot. The Copilot session uses
+  your **signed-in `copilot` CLI login** — run the Copilot CLI once and `/login`
+  (device flow). Only set `COPILOT_OAUTH_TOKEN` if you have a real Copilot OAuth
+  token (headless/CI). Your account needs an active Copilot subscription.
 - `ADK_MODEL` / `COPILOT_MODEL` — optional model overrides.
 - `REPOCHAT_CLONE_ROOT` — optional dir for on-demand clones (a temp dir is used if
   unset).
