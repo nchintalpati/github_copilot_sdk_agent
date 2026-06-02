@@ -1,0 +1,22 @@
+# Exact versions this project was written and verified against (PyPI, 2026-06-01).
+# Both SDKs are evolving/preview — pin them so the verified API does not drift.
+
+# Google Agent Development Kit (ADK). Latest stable on 2026-06-01.
+# API used: google.adk.agents.LlmAgent, google.adk.runners.Runner,
+# google.adk.sessions.InMemorySessionService, google.genai.types.
+google-adk>=2.1.0
+
+# GitHub Copilot SDK (imported as `copilot`). 0.3.0 is the latest stable on
+# 2026-06-01. Still a 0.x preview line — API may change between releases, so the
+# code was written and verified against the v0.3.0 TAGGED source specifically.
+# The Python wheel bundles the Copilot CLI binary, so no separate CLI install
+# is required for the SDK to run. Requires Python 3.11+.
+github-copilot-sdk>=0.3.0
+
+# Loads .env for model auth + settings in the standalone CLI.
+python-dotenv>=1.2.2
+
+# Web chat UI (debug_assistant/server.py). Standard, stable libraries used only
+# to expose the SAME root_agent over HTTP — no new agent/SDK surface.
+fastapi>=0.115.6
+uvicorn[standard]>=0.34.0

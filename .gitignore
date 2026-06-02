@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.copilot/
+.superpowers/
+node_modules/
+web/dist/
+.DS_Store
