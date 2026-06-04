@@ -74,7 +74,7 @@ if WEB_DIST.is_dir():
 def main() -> None:
     import uvicorn
     host = os.environ.get("WEB_HOST", "127.0.0.1")
-    port = int(os.environ.get("WEB_PORT", "8000"))
+    port = int(os.environ.get("WEB_PORT", "8180"))
     print(f"RepoChat -> http://{host}:{port}  (ADK model: {ADK_MODEL})")
     uvicorn.run(app, host=host, port=port)
 
